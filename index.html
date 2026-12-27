@@ -134,7 +134,7 @@
     <header>
       <div class="kicker">@casadopaifirechurch</div>
       <h1>Plano de Leitura — Disciplinas Espirituais 2027</h1>
-      <p class="sub">Checklist diário salvo neste aparelho, links rápidos para leitura e compartilhamento.</p>
+      <p class="sub">Checklist diário com salvamento em arquivo HTML, abertura direta e links rápidos para leitura.</p>
       <div class="stats">
         <div class="stat"><strong id="statDone">0 / 365</strong><span>Dias concluídos</span></div>
         <div class="stat"><strong id="statPct">0%</strong><span>Progresso anual</span></div>
@@ -145,10 +145,9 @@
 
     <div class="toolbar">
       <button class="btn-accent" id="btnToday">Leitura de hoje</button>
-      <button id="btnShareWa">Resumo WhatsApp</button>
-      <button id="btnExport">Exportar JSON</button>
-      <button id="btnImport">Importar JSON</button>
-      <input type="file" id="fileImport" accept="application/json" hidden />
+      <button id="btnSaveHtml">Salvar leitura</button>
+      <button id="btnOpenHtml">Abrir leitura</button>
+      <input type="file" id="fileOpenHtml" accept=".html,text/html" hidden />
     </div>
 
     <div class="controls">
@@ -167,6 +166,8 @@
   </div>
 
   <div class="toast" id="toast"></div>
+
+  <script id="saved-progress" type="application/json">[]</script>
 
   <script>
     const STORAGE_KEY = "plano_leitura_2027_done_v1";
@@ -254,8 +255,29 @@
       return plan;
     }
 
+    function readEmbeddedProgress() {
+      try {
+        const raw = document.getElementById("saved-progress")?.textContent || "[]";
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function loadInitialProgress() {
+      const embedded = readEmbeddedProgress();
+      if (embedded.length > 0) return new Set(embedded);
+      try {
+        const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return new Set(Array.isArray(local) ? local : []);
+      } catch {
+        return new Set();
+      }
+    }
+
     const PLAN = buildPlan2027();
-    let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let doneSet = loadInitialProgress();
 
     const monthFilter = document.getElementById("monthFilter");
     const statusFilter = document.getElementById("statusFilter");
@@ -278,7 +300,10 @@
     }
 
     function saveDone() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
+      const list = [...doneSet];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      const embeddedEl = document.getElementById("saved-progress");
+      if (embeddedEl) embeddedEl.textContent = JSON.stringify(list);
       updateStats();
     }
 
@@ -342,6 +367,25 @@
       }).join("");
     }
 
+    function scrollToSavedOrToday() {
+      const now = new Date();
+      const todayId = `2027-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const lastMarked = [...doneSet].sort().pop();
+      const targetId = lastMarked || todayId;
+      const el = document.getElementById(`day-${targetId}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function buildHtmlSnapshot() {
+      const embeddedJson = JSON.stringify([...doneSet]);
+      const docClone = document.documentElement.cloneNode(true);
+      const progressTag = docClone.querySelector("#saved-progress");
+      if (progressTag) progressTag.textContent = embeddedJson;
+      const listTag = docClone.querySelector("#daysList");
+      if (listTag) listTag.innerHTML = "";
+      return "<!DOCTYPE html>\n" + docClone.outerHTML;
+    }
+
     daysList.addEventListener("change", (e) => {
       if (e.target.matches(".check")) {
         const id = e.target.dataset.id;
@@ -374,52 +418,46 @@
       showToast(`Indo para ${targetId}`);
     });
 
-    document.getElementById("btnShareWa").addEventListener("click", async () => {
-      const pct = Math.round((doneSet.size / PLAN.length) * 100);
-      const url = window.location.href;
-      const msg = `Meu progresso no Plano de Leitura 2027 (@casadopaifirechurch): ${doneSet.size}/${PLAN.length} dias (${pct}%). ${url}`;
-
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(msg);
-        }
-      } catch (_) {}
-
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      const win = window.open(waUrl, "_blank", "noopener,noreferrer");
-      if (!win) {
-        window.location.href = waUrl;
-      }
-      showToast("Abrindo o WhatsApp...");
-    });
-
-    document.getElementById("btnExport").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify([...doneSet], null, 2)], { type: "application/json" });
+    document.getElementById("btnSaveHtml").addEventListener("click", () => {
+      saveDone();
+      const html = buildHtmlSnapshot();
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = "progresso-plano-2027.json";
+      a.download = `plano-leitura-2027-${stamp}.html`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast("Arquivo HTML salvo!");
     });
 
-    document.getElementById("btnImport").addEventListener("click", () => {
-      document.getElementById("fileImport").click();
+    document.getElementById("btnOpenHtml").addEventListener("click", () => {
+      document.getElementById("fileOpenHtml").click();
     });
 
-    document.getElementById("fileImport").addEventListener("change", async (e) => {
+    document.getElementById("fileOpenHtml").addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const data = JSON.parse(await file.text());
-        if (Array.isArray(data)) {
-          doneSet = new Set(data);
-          saveDone();
-          render();
-          showToast("Progresso importado!");
-        }
+        const content = await file.text();
+        const parser = new DOMParser();
+        const parsedDoc = parser.parseFromString(content, "text/html");
+        const tag = parsedDoc.getElementById("saved-progress");
+        const list = tag ? JSON.parse(tag.textContent || "[]") : [];
+        if (!Array.isArray(list)) throw new Error("Formato inválido");
+        doneSet = new Set(list);
+        saveDone();
+        monthFilter.value = "ALL";
+        statusFilter.value = "ALL";
+        searchInput.value = "";
+        render();
+        requestAnimationFrame(() => setTimeout(scrollToSavedOrToday, 120));
+        showToast(`Leitura aberta (${doneSet.size} dias)`);
       } catch {
-        showToast("Arquivo JSON inválido.");
+        showToast("Não foi possível ler o arquivo HTML.");
+      } finally {
+        e.target.value = "";
       }
     });
 
@@ -427,8 +465,9 @@
     statusFilter.addEventListener("change", render);
     searchInput.addEventListener("input", render);
 
-    updateStats();
+    saveDone();
     render();
+    requestAnimationFrame(() => setTimeout(scrollToSavedOrToday, 120));
   </script>
 </body>
 </html>
