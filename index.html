@@ -376,9 +376,21 @@
 
     document.getElementById("btnShareWa").addEventListener("click", async () => {
       const pct = Math.round((doneSet.size / PLAN.length) * 100);
-      const msg = `Meu progresso no Plano de Leitura 2027 (@casadopaifirechurch): ${doneSet.size}/${PLAN.length} dias (${pct}%).`;
-      await navigator.clipboard?.writeText(msg).catch(() => {});
-      showToast("Resumo copiado para o WhatsApp!");
+      const url = window.location.href;
+      const msg = `Meu progresso no Plano de Leitura 2027 (@casadopaifirechurch): ${doneSet.size}/${PLAN.length} dias (${pct}%). ${url}`;
+
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(msg);
+        }
+      } catch (_) {}
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      const win = window.open(waUrl, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.href = waUrl;
+      }
+      showToast("Abrindo o WhatsApp...");
     });
 
     document.getElementById("btnExport").addEventListener("click", () => {
