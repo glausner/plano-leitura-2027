@@ -43,6 +43,19 @@
     .bar { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 12px; }
     .bar > i { display: block; height: 100%; background: var(--accent); width: 0%; transition: width 0.25s ease; }
 
+    .notice {
+      display: none;
+      background: #261c12;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .notice.show { display: block; }
+    .notice strong { color: var(--accent); }
+
     .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -71,6 +84,7 @@
       padding: 14px;
     }
     .card.done { border-color: rgba(62, 166, 107, 0.45); background: #131a15; }
+    .card.next-up { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(217, 155, 67, 0.25); }
     .card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .check { width: 22px; height: 22px; accent-color: var(--ok); cursor: pointer; flex: 0 0 auto; }
     .date-label { font-weight: 800; font-size: 16px; }
@@ -83,6 +97,11 @@
       background: var(--ok-soft);
       color: #8ce0ae;
       border: 1px solid rgba(62, 166, 107, 0.35);
+    }
+    .pill.next {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(217, 155, 67, 0.45);
     }
     .readings { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .chip {
@@ -134,7 +153,7 @@
     <header>
       <div class="kicker">@casadopaifirechurch</div>
       <h1>Plano de Leitura — Disciplinas Espirituais 2027</h1>
-      <p class="sub">Checklist diário com salvamento em arquivo HTML, abertura direta e links rápidos para leitura.</p>
+      <p class="sub">Checklist diário com salvamento em arquivo HTML, abertura na continuação e links rápidos para leitura.</p>
       <div class="stats">
         <div class="stat"><strong id="statDone">0 / 365</strong><span>Dias concluídos</span></div>
         <div class="stat"><strong id="statPct">0%</strong><span>Progresso anual</span></div>
@@ -142,6 +161,10 @@
       </div>
       <div class="bar"><i id="progressBar"></i></div>
     </header>
+
+    <div class="notice" id="viewerNotice">
+      <strong>Dica de abertura:</strong> Se você abriu este arquivo na pré-visualização do celular e a lista não respondeu, abra no <strong>Safari/Chrome</strong> ou use o link do <strong>GitHub Pages</strong> e toque em <strong>Abrir leitura</strong> para puxar o arquivo salvo.
+    </div>
 
     <div class="toolbar">
       <button class="btn-accent" id="btnToday">Leitura de hoje</button>
@@ -267,13 +290,12 @@
 
     function loadInitialProgress() {
       const embedded = readEmbeddedProgress();
-      if (embedded.length > 0) return new Set(embedded);
+      let local = [];
       try {
-        const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        return new Set(Array.isArray(local) ? local : []);
-      } catch {
-        return new Set();
-      }
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (Array.isArray(parsed)) local = parsed;
+      } catch {}
+      return new Set(embedded.length > 0 ? embedded : local);
     }
 
     const PLAN = buildPlan2027();
@@ -283,6 +305,7 @@
     const statusFilter = document.getElementById("statusFilter");
     const searchInput = document.getElementById("searchInput");
     const daysList = document.getElementById("daysList");
+    const viewerNotice = document.getElementById("viewerNotice");
 
     MONTHS.forEach((m, idx) => {
       const opt = document.createElement("option");
@@ -301,7 +324,7 @@
 
     function saveDone() {
       const list = [...doneSet];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
       const embeddedEl = document.getElementById("saved-progress");
       if (embeddedEl) embeddedEl.textContent = JSON.stringify(list);
       updateStats();
@@ -323,6 +346,22 @@
       document.getElementById("statStreak").textContent = `${streak} dias`;
     }
 
+    function getNextPendingId() {
+      const now = new Date();
+      const todayId = `2027-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const marked = [...doneSet].sort();
+
+      if (marked.length > 0) {
+        const lastMarked = marked[marked.length - 1];
+        const idx = PLAN.findIndex((d) => d.id === lastMarked);
+        const afterLast = PLAN.slice(Math.max(0, idx + 1)).find((d) => !doneSet.has(d.id));
+        if (afterLast) return afterLast.id;
+      }
+
+      const fromToday = PLAN.find((d) => d.id >= todayId && !doneSet.has(d.id));
+      return (fromToday || PLAN.find((d) => !doneSet.has(d.id)) || PLAN[0]).id;
+    }
+
     function bibleLinks(ref) {
       const q = encodeURIComponent(ref);
       const bo = `https://www.bibliaonline.com.br/acf/${encodeURIComponent(ref.toLowerCase().replace(/\s+/g, "-"))}`;
@@ -334,6 +373,7 @@
       const mVal = monthFilter.value;
       const sVal = statusFilter.value;
       const qVal = searchInput.value.trim().toLowerCase();
+      const nextId = getNextPendingId();
 
       const filtered = PLAN.filter((d) => {
         if (mVal !== "ALL" && String(d.month) !== mVal) return false;
@@ -349,14 +389,19 @@
 
       daysList.innerHTML = filtered.map((d) => {
         const isDone = doneSet.has(d.id);
+        const isNext = !isDone && d.id === nextId;
         const chips = d.readings.map((r) => `<span class="chip">${r} ${bibleLinks(r)}</span>`).join("");
+        const pill = isDone
+          ? `<span class="pill">Concluído</span>`
+          : (isNext ? `<span class="pill next">Próxima leitura</span>` : "");
+
         return `
-          <article class="card ${isDone ? "done" : ""}" id="day-${d.id}">
+          <article class="card ${isDone ? "done" : ""} ${isNext ? "next-up" : ""}" id="day-${d.id}">
             <div class="card-top">
               <input class="check" type="checkbox" data-id="${d.id}" ${isDone ? "checked" : ""} aria-label="Marcar ${d.label}" />
               <span class="date-label">${d.label}</span>
               <span class="date-iso">${d.id}</span>
-              ${isDone ? `<span class="pill">Concluído</span>` : ""}
+              ${pill}
             </div>
             <div class="readings">${chips}</div>
             <div class="card-actions">
@@ -367,11 +412,8 @@
       }).join("");
     }
 
-    function scrollToSavedOrToday() {
-      const now = new Date();
-      const todayId = `2027-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-      const lastMarked = [...doneSet].sort().pop();
-      const targetId = lastMarked || todayId;
+    function scrollToContinuation() {
+      const targetId = getNextPendingId();
       const el = document.getElementById(`day-${targetId}`);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
     }
@@ -383,6 +425,8 @@
       if (progressTag) progressTag.textContent = embeddedJson;
       const listTag = docClone.querySelector("#daysList");
       if (listTag) listTag.innerHTML = "";
+      const noticeTag = docClone.querySelector("#viewerNotice");
+      if (noticeTag) noticeTag.classList.remove("show");
       return "<!DOCTYPE html>\n" + docClone.outerHTML;
     }
 
@@ -452,7 +496,7 @@
         statusFilter.value = "ALL";
         searchInput.value = "";
         render();
-        requestAnimationFrame(() => setTimeout(scrollToSavedOrToday, 120));
+        requestAnimationFrame(() => setTimeout(scrollToContinuation, 120));
         showToast(`Leitura aberta (${doneSet.size} dias)`);
       } catch {
         showToast("Não foi possível ler o arquivo HTML.");
@@ -467,7 +511,18 @@
 
     saveDone();
     render();
-    requestAnimationFrame(() => setTimeout(scrollToSavedOrToday, 120));
+
+    if (window.location.protocol === "file:") {
+      viewerNotice.classList.add("show");
+    }
+
+    setTimeout(() => {
+      if (daysList.children.length === 0) {
+        viewerNotice.classList.add("show");
+      } else {
+        scrollToContinuation();
+      }
+    }, 180);
   </script>
 </body>
 </html>
