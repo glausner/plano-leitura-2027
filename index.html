@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plano de Leitura — Disciplinas Espirituais 2027 | @casadopaifirechurch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: '#0f0d0b',
+            card: '#171411',
+            accent: '#d49b4b',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #0f0d0b;
+      color: #f5f2ed;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[#0f0d0b] text-[#f5f2ed] min-h-screen antialiased selection:bg-[#d49b4b]/30 selection:text-[#f7deb0]">
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] rounded-xl border border-[#d49b4b]/50 bg-[#171411] px-4 py-3 text-sm font-medium text-[#f5dca8] shadow-2xl">
+    <span id="toastText"></span>
+  </div>
+
+  <!-- Modal Instagram / Fixar Capa -->
+  <div id="igModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-[#d49b4b]/30 bg-[#171411] p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-lg font-bold text-[#f5dca8]">Como fixar no Instagram</h3>
+        <button id="closeIgModalBtn" type="button" class="rounded-lg px-2.5 py-1 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-white">Fechar</button>
+      </div>
+      <ol class="mt-4 list-decimal space-y-2.5 pl-5 text-sm text-zinc-300">
+        <li>Publique este HTML no GitHub Pages, Vercel ou Netlify e cole o link na <strong class="text-white">Bio</strong> de <span class="text-[#d49b4b]">@casadopaifirechurch</span>.</li>
+        <li>Crie um <strong class="text-white">Carrossel de capa</strong> com a identidade Disciplinas Espirituais 2027 + chamada "Link na Bio" e <strong class="text-white">fixe no topo do feed</strong>.</li>
+        <li>Salve um <strong class="text-white">Destaque "Plano 2027"</strong> nos Stories e peça aos membros que exportem o JSON mensalmente.</li>
+      </ol>
+      <p class="mt-4 rounded-xl border border-amber-500/20 bg-[#0f0d0b] p-3 text-xs text-zinc-400">
+        Aviso sobre lacunas: trechos cortados ou de baixa resolução nas fotos permanecem sinalizados como <strong class="text-[#d49b4b]">Conferir impresso</strong> até conferência com o material oficial.
+      </p>
+    </div>
+  </div>
+
+  <!-- Modal Reset -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-zinc-800 bg-[#171411] p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-white">Resetar progresso de 2027?</h3>
+      <p class="mt-2 text-sm text-zinc-400">Isso remove as marcações salvas por data ISO neste dispositivo. Exporte o JSON antes se quiser guardar.</p>
+      <div class="mt-5 flex justify-end gap-3">
+        <button id="cancelResetBtn" type="button" class="rounded-xl border border-zinc-700 px-4 py-2.5 text-sm font-medium text-zinc-300 hover:bg-zinc-800">Cancelar</button>
+        <button id="confirmResetBtn" type="button" class="rounded-xl bg-[#d49b4b] px-4 py-2.5 text-sm font-semibold text-[#0f0d0b] hover:bg-[#e2ad60]">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Compartilhar / Backup -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-zinc-800 bg-[#171411] p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="shareModalTitle" class="text-lg font-bold text-white">Compartilhar</h3>
+        <button id="closeShareModalBtn" type="button" class="rounded-lg px-2.5 py-1 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-white">Fechar</button>
+      </div>
+      <textarea id="shareTextarea" rows="8" class="mt-4 w-full rounded-xl border border-zinc-700 bg-[#0f0d0b] p-3 text-xs text-zinc-200 focus:border-[#d49b4b] focus:outline-none"></textarea>
+      <div class="mt-4 flex justify-end gap-2.5">
+        <button id="copyTextareaBtn" type="button" class="rounded-xl bg-[#d49b4b] px-4 py-2.5 text-sm font-semibold text-[#0f0d0b] hover:bg-[#e2ad60]">Copiar texto</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-4xl px-4 pb-16 pt-6 sm:px-6">
+    <header class="rounded-3xl border border-[#d49b4b]/30 bg-gradient-to-br from-[#231b12] via-[#171411] to-[#0f0d0b] p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#d49b4b]">DISCIPLINAS ESPIRITUAIS 2027</p>
+          <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Plano de Leitura</h1>
+          <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-400">
+            <span class="font-medium text-[#d49b4b]">@casadopaifirechurch</span>
+            <span>•</span>
+            <span id="auditBadge" class="text-zinc-300">Confirmados: 0 • Conferir impresso: 365</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="todayBtn" type="button" class="rounded-xl bg-[#d49b4b] px-4 py-3 text-sm font-bold text-[#0f0d0b] hover:bg-[#e2ad60]">Leitura de hoje</button>
+          <button id="openIgModalBtn" type="button" class="rounded-xl border border-[#d49b4b]/40 bg-[#171411] px-4 py-3 text-sm font-semibold text-[#f5dca8] hover:bg-zinc-800">Fixar no IG</button>
+        </div>
+      </div>
+
+      <div class="mt-7 rounded-2xl border border-zinc-800 bg-[#0f0d0b]/85 p-4 sm:p-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-zinc-400">Progresso anual</span>
+            <p id="progressCount" class="mt-0.5 text-xl font-bold text-white">0 / 365 dias concluídos</p>
+          </div>
+          <div class="text-right">
+            <span id="progressPercent" class="text-2xl font-extrabold text-[#d49b4b]">0%</span>
+            <p id="monthSummaryText" class="text-xs text-zinc-400">Mês: 0/31</p>
+          </div>
+        </div>
+        <div class="mt-3 h-3 w-full overflow-hidden rounded-full bg-zinc-800">
+          <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-[#b47c32] to-[#e5b567] transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="mt-5 space-y-3">
+      <div id="monthTabs" class="no-scrollbar flex gap-2 overflow-x-auto pb-1"></div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+        <div class="sm:col-span-6">
+          <input id="searchInput" type="text" placeholder="Buscar livro ou capítulo (ex.: Sl 119, Gn, Ez, Lc)..." class="w-full rounded-xl border border-zinc-800 bg-[#171411] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#d49b4b] focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-5 gap-1 rounded-xl border border-zinc-800 bg-[#171411] p-1 sm:col-span-6">
+          <button data-status="all" type="button" class="status-btn rounded-lg bg-[#d49b4b] px-2 py-2 text-[11px] font-bold text-[#0f0d0b]">Todos</button>
+        <div class="grid grid-cols-3 gap-1 rounded-xl border border-zinc-800 bg-[#171411] p-1 sm:col-span-6">
+          <button data-status="all" type="button" class="status-btn rounded-lg bg-[#d49b4b] px-2 py-2 text-xs font-bold text-[#0f0d0b]">Todos</button>
+          <button data-status="pending" type="button" class="status-btn rounded-lg px-2 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Pendentes</button>
+          <button data-status="done" type="button" class="status-btn rounded-lg px-2 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800">Concluídos</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button id="whatsappBtn" type="button" class="rounded-xl border border-zinc-700 bg-[#171411] px-3.5 py-2 text-xs font-semibold text-zinc-100 hover:border-[#d49b4b]">Resumo WhatsApp</button>
+        <button id="exportJsonBtn" type="button" class="rounded-xl border border-zinc-700 bg-[#171411] px-3.5 py-2 text-xs font-semibold text-zinc-100 hover:border-[#d49b4b]">Exportar JSON</button>
+        <label class="cursor-pointer rounded-xl border border-zinc-700 bg-[#171411] px-3.5 py-2 text-xs font-semibold text-zinc-100 hover:border-[#d49b4b]">
+          Importar JSON
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="resetBtn" type="button" class="ml-auto rounded-xl border border-red-900/60 bg-red-950/30 px-3.5 py-2 text-xs font-semibold text-red-300 hover:bg-red-950/60">Resetar</button>
+      </div>
+    </section>
+
+    <main class="mt-5">
+      <div class="mb-3 flex items-center justify-between text-xs text-zinc-400">
+        <span id="resultsCount">Mostrando 365 dias</span>
+        <span id="activeFilterLabel">Mês: Todos</span>
+      </div>
+      <div id="daysList" class="space-y-2.5"></div>
+    </main>
+  </div>
+
+  <script>
+    const MONTHS = [
+      { code: 'JAN', name: 'Janeiro', days: 31 },
+      { code: 'FEV', name: 'Fevereiro', days: 28 },
+      { code: 'MAR', name: 'Março', days: 31 },
+      { code: 'ABR', name: 'Abril', days: 30 },
+      { code: 'MAI', name: 'Maio', days: 31 },
+      { code: 'JUN', name: 'Junho', days: 30 },
+      { code: 'JUL', name: 'Julho', days: 31 },
+      { code: 'AGO', name: 'Agosto', days: 31 },
+      { code: 'SET', name: 'Setembro', days: 30 },
+      { code: 'OUT', name: 'Outubro', days: 31 },
+      { code: 'NOV', name: 'Novembro', days: 30 },
+      { code: 'DEZ', name: 'Dezembro', days: 31 },
+    ];
+
+    const STORAGE_KEY = 'casadopai_plano_2027_iso_v1';
+
+    // Bloco JSON estruturado para os 365 dias de 2027: dias confirmados nas fotos têm verified: true;
+    // dias com cortes/lacunas ficam com verified: false (pendente de revisão/importação) para evitar invenção.
+    const PLAN_2027_DATA = {
+      year: 2027,
+      title: 'Disciplinas Espirituais 2027',
+      church: '@casadopaifirechurch',
+      days: (() => {
+        const verifiedMap = {
+          '2027-01-01': ['Gn 1-2', 'Sl 1', 'Lc 5:27-39'],
+          '2027-01-02': ['Gn 3-5', 'Sl 2', 'Lc 6:1-26'],
+          '2027-01-03': ['Gn 6-7', 'Sl 3', 'Lc 6:27-49'],
+          '2027-01-04': ['Gn 8-10', 'Sl 4', 'Lc 7:1-17'],
+          '2027-01-05': ['Gn 11', 'Sl 5', 'Lc 7:18-50'],
+          '2027-01-06': ['Gn 12', 'Sl 6', 'Lc 8:1-25'],
+          '2027-01-07': ['Gn 13-14', 'Sl 7', 'Lc 8:26-56'],
+          '2027-01-08': ['Gn 15', 'Sl 8', 'Lc 9:1-27'],
+          '2027-01-09': ['Gn 16', 'Sl 9', 'Lc 9:28-62'],
+          '2027-01-10': ['Gn 17', 'Sl 10', 'Lc 10:1-20'],
+          '2027-01-11': ['Gn 18', 'Sl 11', 'Lc 10:21-42'],
+          '2027-01-12': ['Gn 19', 'Sl 12', 'Lc 11:1-28'],
+          '2027-01-13': ['Gn 20', 'Sl 13', 'Lc 11:29-54'],
+          '2027-01-14': ['Gn 21', 'Sl 14', 'Lc 12:1-34'],
+          '2027-01-15': ['Gn 22', 'Sl 15', 'Lc 12:35-59'],
+          '2027-01-16': ['Gn 23', 'Sl 16', 'Lc 13:1-17'],
+          '2027-01-17': ['Gn 24', 'Sl 17', 'Lc 13:18-35'],
+          '2027-01-18': ['Gn 25', 'Sl 18', 'Lc 14:1-24'],
+          '2027-01-19': ['Gn 26', 'Sl 19', 'Lc 14:25-35'],
+          '2027-01-20': ['Gn 27', 'Sl 20', 'Lc 15'],
+          '2027-01-21': ['Gn 28', 'Sl 21', 'Lc 16'],
+          '2027-01-22': ['Gn 29', 'Sl 22', 'Lc 17'],
+          '2027-01-23': ['Gn 30', 'Sl 23', 'Lc 18:1-17'],
+          '2027-01-24': ['Gn 31', 'Sl 24', 'Lc 18:18-43'],
+          '2027-01-25': ['Gn 32-33', 'Sl 25', 'Lc 19:1-27'],
+          '2027-01-26': ['Gn 34', 'Sl 26', 'Lc 19:28-48'],
+          '2027-01-27': ['Gn 35-36', 'Sl 27', 'Lc 20:1-26'],
+          '2027-01-28': ['Gn 37', 'Sl 28', 'Lc 20:27-47'],
+          '2027-01-29': ['Gn 38', 'Sl 29', 'Lc 21'],
+          '2027-01-30': ['Gn 39', 'Sl 30', 'Lc 22:1-38'],
+          '2027-01-31': ['Gn 40', 'Sl 31', 'Lc 22:39-71'],
+          '2027-02-01': ['Gn 41', 'Sl 32', 'Lc 23:1-25'],
+          '2027-02-02': ['Gn 42', 'Sl 33', 'Lc 23:26-56'],
+          '2027-02-03': ['Gn 43', 'Sl 34', 'Lc 24:1-12'],
+          '2027-02-04': ['Gn 44', 'Sl 35', 'Lc 24:13-53'],
+          '2027-02-08': ['Gn 49-50', 'Sl 39', 'Hb 5'],
+          '2027-02-09': ['Êx 1-2', 'Sl 40', 'Hb 6'],
+          '2027-02-10': ['Êx 3-4', 'Sl 41', 'Hb 7'],
+          '2027-02-28': ['Êx 39-40', 'Pv 18', 'Mt 8:1-13'],
+          '2027-03-01': ['Lv 1-2', 'Pv 19', 'Mt 8:14-34'],
+          '2027-03-14': ['Lv 24-25', 'Ec 1', 'Mt 15:1-20'],
+          '2027-03-15': ['Lv 26-27', 'Ec 2', 'Mt 15:21-39'],
+          '2027-10-20': ['Sl 110', 'Is 7-8', 'Ap 20'],
+          '2027-10-21': ['Sl 111', 'Is 9-10', 'Ap 21-22'],
+          '2027-10-22': ['Sl 112', 'Is 11-13', 'I Ts 1'],
+          '2027-10-23': ['Sl 113', 'Is 14-16', 'I Ts 2'],
+          '2027-10-24': ['Sl 114', 'Is 17-19', 'I Ts 3'],
+          '2027-10-25': ['Sl 115', 'Is 20-22', 'I Ts 4'],
+          '2027-10-26': ['Sl 116', 'Is 23-24', 'I Ts 5'],
+          '2027-10-27': ['Sl 117', 'Is 25-26', 'II Ts 1'],
+          '2027-10-28': ['Sl 118', 'Is 27-28', 'II Ts 2'],
+          '2027-10-29': ['Sl 119:1-32', 'Is 29-30', 'II Ts 3'],
+          '2027-10-30': ['Sl 119:33-64', 'Is 31-33', 'I Tm 1'],
+          '2027-10-31': ['Sl 119:65-96', 'Is 34-35', 'I Tm 2'],
+          '2027-11-01': ['Sl 119:97-120', 'Is 36-37', 'I Tm 3'],
+          '2027-11-02': ['Sl 119:121-144', 'Is 38-39', 'I Tm 4'],
+          '2027-11-03': ['Sl 119:145-176', 'Jr 1-2', 'I Tm 5'],
+          '2027-11-04': ['Sl 120', 'Jr 3-4', 'I Tm 6'],
+          '2027-11-05': ['Sl 121', 'Jr 5-6', 'II Tm 1'],
+          '2027-11-06': ['Sl 122', 'Jr 7-8', 'II Tm 2'],
+          '2027-11-07': ['Sl 123', 'Jr 9-10', 'II Tm 3'],
+          '2027-11-08': ['Sl 124', 'Jr 11-12', 'II Tm 4'],
+          '2027-11-09': ['Sl 125', 'Jr 13-14', 'Tt 1'],
+          '2027-11-10': ['Sl 126', 'Jr 15-16', 'Tt 2'],
+          '2027-11-11': ['Sl 127', 'Jr 17-18', 'Tt 3'],
+          '2027-11-12': ['Sl 128', 'Jr 19-20', 'Fm 1'],
+          '2027-11-13': ['Sl 129', 'Jr 21-22', 'Tg 1'],
+          '2027-11-14': ['Sl 130', 'Jr 23-24', 'Tg 2'],
+          '2027-11-15': ['Sl 131', 'Jr 25-26', 'Tg 3'],
+          '2027-11-16': ['Sl 132', 'Jr 27-28', 'Tg 4'],
+          '2027-11-17': ['Sl 133', 'Jr 29-30', 'Tg 5'],
+          '2027-12-01': ['Sl 147', 'Lm 5', 'Gl 5:1-15'],
+          '2027-12-02': ['Sl 148', 'Ez 1', 'Gl 5:16-26'],
+          '2027-12-03': ['Sl 149', 'Ez 2-3', 'Gl 6'],
+          '2027-12-04': ['Sl 150', 'Ez 4-5', 'Ef 1'],
+          '2027-12-25': ['Is 60', 'Ez 37', 'Lc 2:1-20'],
+          '2027-12-31': ['Is 66', 'Ez 48', 'Lc 5:1-26'],
+        };
+        const out = [];
+        for (let m = 0; m < MONTHS.length; m++) {
+          const month = MONTHS[m];
+          for (let d = 1; d <= month.days; d++) {
+            const date = `2027-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const label = `${String(d).padStart(2, '0')}.${month.code}`;
+            const hasVerified = Object.prototype.hasOwnProperty.call(verifiedMap, date);
+            out.push({
+              date,
+              label,
+              monthCode: month.code,
+              monthName: month.name,
+              readings: hasVerified ? verifiedMap[date] : ['Pendente de revisão / importação'],
+              verified: hasVerified,
+            });
+          }
+        }
+        return out;
+      })(),
+    };
+
+    const BOOK_SLUGS = {
+      'Gn': 'gn', 'Êx': 'ex', 'Lv': 'lv', 'Nm': 'nm', 'Dt': 'dt', 'Js': 'js', 'Jz': 'jz', 'Rt': 'rt',
+      'I Sm': '1sm', 'II Sm': '2sm', 'I Rs': '1rs', 'II Rs': '2rs', 'I Cr': '1cr', 'II Cr': '2cr',
+      'Ed': 'ed', 'Ne': 'ne', 'Et': 'et', 'Jó': 'jó', 'Sl': 'sl', 'Pv': 'pv', 'Ec': 'ec', 'Ct': 'ct',
+      'Is': 'is', 'Jr': 'jr', 'Lm': 'lm', 'Ez': 'ez', 'Dn': 'dn', 'Os': 'os', 'Jl': 'jl', 'Am': 'am',
+      'Ob': 'ob', 'Jn': 'jn', 'Mq': 'mq', 'Na': 'na', 'Hc': 'hc', 'Sf': 'sf', 'Ag': 'ag', 'Zc': 'zc', 'Ml': 'ml',
+      'Mt': 'mt', 'Mc': 'mc', 'Lc': 'lc', 'Jo': 'jo', 'At': 'at', 'Rm': 'rm', 'I Co': '1co', 'II Co': '2co',
+      'Gl': 'gl', 'Ef': 'ef', 'Fp': 'fp', 'Cl': 'cl', 'I Ts': '1ts', 'II Ts': '2ts', 'I Tm': '1tm', 'II Tm': '2tm',
+      'Tt': 'tt', 'Fm': 'fm', 'Hb': 'hb', 'Tg': 'tg', 'I Pe': '1pe', 'II Pe': '2pe', 'I Jo': '1jo', 'II Jo': '2jo',
+      'III Jo': '3jo', 'Jd': 'jd', 'Ap': 'ap',
+    };
+
+    const PLAN_2027 = PLAN_2027_DATA.days;
+    let completedDates = new Set();
+    let activeMonth = 'ALL';
+    let activeStatus = 'all';
+    let searchQuery = '';
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.completedDates)) {
+          completedDates = new Set(parsed.completedDates);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          year: 2027,
+          updatedAt: new Date().toISOString(),
+          completedDates: Array.from(completedDates),
+        }));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function parseRef(ref) {
+      const match = ref.match(/^(I{1,3}\s[A-Za-zÀ-ú]+|[A-Za-zÀ-ú]+)\s*(.+)?$/);
+      const book = match ? match[1].trim() : ref;
+      const slug = BOOK_SLUGS[book] || 'gn';
+      const rest = match && match[2] ? match[2].trim() : '1';
+      const chap = rest.split(/[:\-]/)[0].trim() || '1';
+      return { book, slug, chap };
+    }
+
+    function bibliaOnlineUrl(ref) {
+      const { slug, chap } = parseRef(ref);
+      return `https://www.bibliaonline.com.br/nvi/${slug}/${encodeURIComponent(chap)}`;
+    }
+
+    function youVersionUrl(ref) {
+      return `https://www.bible.com/search/bible?q=${encodeURIComponent(ref)}&version_id=129`;
+    }
+
+    function updateAuditAndProgress() {
+      const verifiedCount = PLAN_2027.filter((d) => d.verified).length;
+      const pendingAudit = PLAN_2027.length - verifiedCount;
+      document.getElementById('auditBadge').textContent = `Confirmados: ${verifiedCount} • Conferir impresso: ${pendingAudit}`;
+
+      const done = completedDates.size;
+      const pct = Math.round((done / PLAN_2027.length) * 100);
+      document.getElementById('progressCount').textContent = `${done} / ${PLAN_2027.length} dias concluídos`;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      const mCode = activeMonth === 'ALL' ? MONTHS[0].code : activeMonth;
+      const mObj = MONTHS.find((m) => m.code === mCode) || MONTHS[0];
+      const mDone = PLAN_2027.filter((d) => d.monthCode === mObj.code && completedDates.has(d.date)).length;
+      document.getElementById('monthSummaryText').textContent = `${mObj.name}: ${mDone}/${mObj.days}`;
+    }
+
+    function renderMonthTabs() {
+      const tabs = [{ code: 'ALL', label: 'Todos' }, ...MONTHS.map((m) => ({ code: m.code, label: m.code }))];
+      const wrap = document.getElementById('monthTabs');
+      wrap.innerHTML = tabs.map((t) => `
+        <button type="button" data-month="${t.code}" class="month-tab shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+          activeMonth === t.code
+            ? 'border-[#d49b4b] bg-[#d49b4b] text-[#0f0d0b]'
+            : 'border-zinc-800 bg-[#171411] text-zinc-300 hover:border-zinc-700'
+        }">${t.label}</button>
+      `).join('');
+      wrap.querySelectorAll('.month-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMonth = btn.dataset.month;
+          renderMonthTabs();
+          renderDays();
+          updateAuditAndProgress();
+        });
+      });
+    }
+
+    function renderDays() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = PLAN_2027.filter((item) => {
+        if (activeMonth !== 'ALL' && item.monthCode !== activeMonth) return false;
+        const done = completedDates.has(item.date);
+        const joined = item.readings.join(' ').toLowerCase();
+        if (activeStatus === 'pending' && done) return false;
+        if (activeStatus === 'done' && !done) return false;
+        if (activeStatus === 'ps119' && !joined.includes('sl 119')) return false;
+        if (activeStatus === 'review' && item.verified) return false;
+        if (q && !`${item.date} ${item.label} ${joined}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('resultsCount').textContent = `Mostrando ${filtered.length} dias`;
+      document.getElementById('activeFilterLabel').textContent = `Mês: ${activeMonth === 'ALL' ? 'Todos' : activeMonth}`;
+
+      const list = document.getElementById('daysList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="rounded-2xl border border-zinc-800 bg-[#171411] p-8 text-center text-sm text-zinc-400">Nenhum dia encontrado.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((item) => {
+        const done = completedDates.has(item.date);
+        const refsHtml = item.verified
+          ? item.readings.map((ref) => `
+              <div class="inline-flex items-center gap-1 rounded-lg border border-zinc-700/80 bg-[#0f0d0b] px-2.5 py-1 text-xs">
+                <span class="font-medium text-[#f5dca8]">${ref}</span>
+                <a href="${bibliaOnlineUrl(ref)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-zinc-400 underline hover:text-white">BO</a>
+                <a href="${youVersionUrl(ref)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-zinc-400 underline hover:text-white">YV</a>
+              </div>
+            `).join('')
+          : `<span class="inline-flex items-center rounded-lg border border-amber-500/30 bg-amber-950/30 px-2.5 py-1 text-xs text-amber-200">Pendente de revisão / importação</span>`;
+
+        return `
+          <article id="card-${item.date}" class="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
+            done ? 'border-[#d49b4b]/35 bg-[#171411]/70 opacity-85' : 'border-zinc-800 bg-[#171411]'
+          }">
+            <div class="flex items-start gap-3.5">
+              <input type="checkbox" data-date="${item.date}" ${done ? 'checked' : ''} aria-label="Marcar ${item.label}" class="day-cb mt-1 h-5 w-5 cursor-pointer accent-[#d49b4b]" />
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-bold ${done ? 'text-[#d49b4b] line-through' : 'text-white'}">${item.label}</span>
+                  <span class="text-[11px] text-zinc-500">${item.date}</span>
+                  ${item.verified
+                    ? '<span class="rounded bg-emerald-950/70 px-2 py-0.5 text-[10px] font-medium text-emerald-300">Confirmado</span>'
+                    : '<span class="rounded bg-amber-950/70 px-2 py-0.5 text-[10px] font-medium text-[#d49b4b]">verified: false</span>'}
+                </div>
+                <div class="mt-2 flex flex-wrap gap-1.5">${refsHtml}</div>
+              </div>
+            </div>
+            <button type="button" data-share-date="${item.date}" class="share-day-btn self-start rounded-xl border border-zinc-700 bg-[#0f0d0b] px-3 py-1.5 text-xs font-medium text-zinc-200 hover:border-[#d49b4b] sm:self-center">
+              Copiar dia
+            </button>
+          </article>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.day-cb').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const dt = cb.dataset.date;
+          if (cb.checked) completedDates.add(dt);
+          else completedDates.delete(dt);
+          saveProgress();
+          updateAuditAndProgress();
+          renderDays();
+        });
+      });
+
+      list.querySelectorAll('.share-day-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const entry = PLAN_2027.find((d) => d.date === btn.dataset.shareDate);
+          if (!entry) return;
+          openShareModal(`Compartilhar ${entry.label}`, `📖 ${entry.label} (${entry.date}) — @casadopaifirechurch\n${entry.readings.join(' • ')}`);
+        });
+      });
+    }
+
+    function openShareModal(title, text) {
+      document.getElementById('shareModalTitle').textContent = title;
+      document.getElementById('shareTextarea').value = text;
+      const m = document.getElementById('shareModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function bindEvents() {
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderDays();
+      });
+
+      document.querySelectorAll('.status-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeStatus = btn.dataset.status;
+          document.querySelectorAll('.status-btn').forEach((b) => {
+            const on = b.dataset.status === activeStatus;
+            b.className = on
+              ? 'status-btn rounded-lg bg-[#d49b4b] px-2 py-2 text-[11px] font-bold text-[#0f0d0b]'
+              : 'status-btn rounded-lg px-2 py-2 text-[11px] font-medium text-zinc-300 hover:bg-zinc-800';
+          });
+          renderDays();
+        });
+      });
+
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        const now = new Date();
+        const is2027 = now.getFullYear() === 2027;
+        const target = is2027
+          ? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+          : '2027-01-01';
+        const entry = PLAN_2027.find((d) => d.date === target) || PLAN_2027[0];
+        activeMonth = entry.monthCode;
+        activeStatus = 'all';
+        searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        renderMonthTabs();
+        renderDays();
+        const el = document.getElementById(`card-${entry.date}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast(is2027 ? `Leitura de hoje: ${entry.label}` : 'Fora de 2027: exibindo 01.JAN');
+      });
+
+      document.getElementById('openIgModalBtn').addEventListener('click', () => {
+        const m = document.getElementById('igModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+      document.getElementById('closeIgModalBtn').addEventListener('click', () => {
+        const m = document.getElementById('igModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.getElementById('whatsappBtn').addEventListener('click', () => {
+        const done = completedDates.size;
+        const pct = Math.round((done / PLAN_2027.length) * 100);
+        openShareModal('Resumo WhatsApp', `📖 *Disciplinas Espirituais 2027* (@casadopaifirechurch)\nProgresso: *${done}/365 dias* (${pct}%)`);
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        openShareModal('Backup JSON', JSON.stringify({
+          year: 2027,
+          church: '@casadopaifirechurch',
+          completedDates: Array.from(completedDates),
+        }, null, 2));
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result || '{}'));
+            if (!Array.isArray(data.completedDates)) return showToast('JSON inválido.');
+            completedDates = new Set(data.completedDates);
+            saveProgress();
+            updateAuditAndProgress();
+            renderDays();
+            showToast('Progresso importado!');
+          } catch {
+            showToast('Erro ao ler JSON.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('copyTextareaBtn').addEventListener('click', () => {
+        const ta = document.getElementById('shareTextarea');
+        ta.select();
+        document.execCommand('copy');
+        showToast('Copiado!');
+      });
+      document.getElementById('closeShareModalBtn').addEventListener('click', () => {
+        const m = document.getElementById('shareModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        completedDates.clear();
+        saveProgress();
+        updateAuditAndProgress();
+        renderDays();
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        showToast('Progresso resetado.');
+      });
+    }
+
+    loadProgress();
+    renderMonthTabs();
+    bindEvents();
+    updateAuditAndProgress();
+    renderDays();
+  </script>
+</body>
+</html>
